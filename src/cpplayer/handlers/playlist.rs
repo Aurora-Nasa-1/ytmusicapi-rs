@@ -304,18 +304,18 @@ pub fn handle_playlist_edit_tracks(params: &Value) -> Value {
         .filter(|s| !s.is_empty())
         .collect();
 
-    let result = match op {
-        "add" => rt.block_on(client.add_playlist_items(pid, &video_ids, false)),
+    match op {
+        "add" => {
+            match rt.block_on(client.add_playlist_items(pid, &video_ids, false)) {
+                Ok(_) => response::success(json!({})),
+                Err(e) => response::error(500, &format!("Failed to add tracks: {}", e)),
+            }
+        }
         "del" => {
             // For delete, we need to get the playlist first to find set_video_ids
             // This is a simplified version - in practice, you'd need to match tracks
             response::error(500, "Delete operation requires playlist context")
         }
-        _ => return response::error(400, "Invalid 'op' parameter, use 'add' or 'del'"),
-    };
-
-    match result {
-        Ok(_) => response::success(json!({})),
-        Err(e) => response::error(500, &format!("Failed to edit playlist tracks: {}", e)),
+        _ => response::error(400, "Invalid 'op' parameter, use 'add' or 'del'"),
     }
 }

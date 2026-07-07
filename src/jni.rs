@@ -9,7 +9,7 @@ use crate::cpplayer::dispatch_api_call;
 /// Start native server (no-op for YTM provider).
 ///
 /// YouTube Music doesn't require a separate server process.
-#[no_mangle]
+#[unsafe(no_mangle)]
 pub extern "C" fn Java_cp_player_provider_JniProvider_startNativeServer(
     _env: JNIEnv,
     _class: JClass,
@@ -22,9 +22,9 @@ pub extern "C" fn Java_cp_player_provider_JniProvider_startNativeServer(
 /// Call API method (core function).
 ///
 /// Dispatches the API call to the appropriate handler based on method name.
-#[no_mangle]
+#[unsafe(no_mangle)]
 pub extern "C" fn Java_cp_player_provider_JniProvider_nativeCallApi(
-    mut env: JNIEnv,
+    env: JNIEnv,
     _class: JClass,
     method: JString,
     params_json: JString,
@@ -56,9 +56,9 @@ pub extern "C" fn Java_cp_player_provider_JniProvider_nativeCallApi(
 /// Analyze audio file (stub).
 ///
 /// YouTube Music doesn't provide audio analysis via API.
-#[no_mangle]
+#[unsafe(no_mangle)]
 pub extern "C" fn Java_cp_player_provider_JniProvider_analyzeAudioFile(
-    mut env: JNIEnv,
+    env: JNIEnv,
     _class: JClass,
     _path: JString,
 ) -> jstring {
