@@ -1,5 +1,6 @@
 /target
 Cargo.lock
 *.json
+!manifest.json
 .env
 .DS_store
