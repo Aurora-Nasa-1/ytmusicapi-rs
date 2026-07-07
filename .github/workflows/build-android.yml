@@ -1,0 +1,92 @@
+name: Build Android JNI Library
+
+on:
+  push:
+    branches: [ master ]
+    tags: [ 'v*' ]
+  pull_request:
+    branches: [ master ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    name: Build for ${{ matrix.target }}
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        include:
+          - target: aarch64-linux-android
+            artifact: libytmusicapi-arm64.so
+          - target: armv7-linux-androideabi
+            artifact: libytmusicapi-armv7.so
+          - target: x86_64-linux-android
+            artifact: libytmusicapi-x86_64.so
+
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Install Rust toolchain
+      uses: dtolnay/rust-toolchain@stable
+      with:
+        targets: ${{ matrix.target }}
+
+    - name: Install Android NDK
+      uses: nttld/setup-ndk@v1
+      id: setup-ndk
+      with:
+        ndk-version: r26d
+
+    - name: Configure Cargo for Android
+      run: |
+        mkdir -p .cargo
+        cat > .cargo/config.toml << EOF
+        [target.${{ matrix.target }}]
+        linker = "${{ steps.setup-ndk.outputs.ndk-path }}/toolchains/llvm/prebuilt/linux-x86_64/bin/${{ matrix.target }}28-clang"
+        EOF
+
+    - name: Build
+      run: cargo build --release --target ${{ matrix.target }} --features jni --lib
+
+    - name: Upload artifact
+      uses: actions/upload-artifact@v4
+      with:
+        name: ${{ matrix.artifact }}
+        path: target/${{ matrix.target }}/release/libytmusicapi.so
+
+  package:
+    name: Package CPPlayer Module
+    needs: build
+    runs-on: ubuntu-latest
+
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Download all artifacts
+      uses: actions/download-artifact@v4
+      with:
+        path: artifacts/
+
+    - name: Package arm64 module
+      run: |
+        mkdir -p package
+        cp manifest.json package/
+        cp artifacts/libytmusicapi-arm64.so/package/libytmusicapi.so 2>/dev/null || \
+        cp artifacts/libytmusicapi-arm64.so/libytmusicapi.so package/libytmusicapi.so
+        cd package
+        zip -r ../cpplayer-ytmusic-arm64.zip .
+
+    - name: Create release
+      if: startsWith(github.ref, 'refs/tags/v')
+      uses: softprops/action-gh-release@v1
+      with:
+        files: |
+          cpplayer-ytmusic-arm64.zip
+        generate_release_notes: true
+      env:
+        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+    - name: Upload module artifact
+      uses: actions/upload-artifact@v4
+      with:
+        name: cpplayer-ytmusic-module
+        path: cpplayer-ytmusic-arm64.zip

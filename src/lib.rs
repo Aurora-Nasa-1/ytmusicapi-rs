@@ -113,6 +113,11 @@ mod nav;
 mod parsers;
 mod types;
 
+#[cfg(feature = "jni")]
+pub mod cpplayer;
+#[cfg(feature = "jni")]
+mod jni;
+
 pub use auth::BrowserAuth;
 pub use client::{YTMusicClient, YTMusicClientBuilder};
 pub use error::{Error, Result};

@@ -1,0 +1,18 @@
+# Android cross-compilation targets
+
+[target.aarch64-linux-android]
+# ARM64 (most modern Android devices)
+# Requires: rustup target add aarch64-linux-android
+# Requires: Android NDK with aarch64-linux-android toolchain
+
+[target.armv7-linux-androideabi]
+# ARM32 (older Android devices)
+# Requires: rustup target add armv7-linux-androideabi
+
+[target.x86_64-linux-android]
+# x86_64 (Android emulator)
+# Requires: rustup target add x86_64-linux-android
+
+[build]
+# Uncomment to set default target for Android builds:
+# target = "aarch64-linux-android"
