@@ -24,7 +24,7 @@ pub extern "C" fn Java_cp_player_provider_JniProvider_startNativeServer(
 /// Dispatches the API call to the appropriate handler based on method name.
 #[unsafe(no_mangle)]
 pub extern "C" fn Java_cp_player_provider_JniProvider_nativeCallApi(
-    env: JNIEnv,
+    mut env: JNIEnv,
     _class: JClass,
     method: JString,
     params_json: JString,
@@ -58,7 +58,7 @@ pub extern "C" fn Java_cp_player_provider_JniProvider_nativeCallApi(
 /// YouTube Music doesn't provide audio analysis via API.
 #[unsafe(no_mangle)]
 pub extern "C" fn Java_cp_player_provider_JniProvider_analyzeAudioFile(
-    env: JNIEnv,
+    mut env: JNIEnv,
     _class: JClass,
     _path: JString,
 ) -> jstring {
