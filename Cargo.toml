@@ -17,7 +17,7 @@ default = ["jni"]
 jni = ["dep:jni"]
 
 [dependencies]
-reqwest = { version = "0.12", features = ["json", "cookies", "gzip"] }
+reqwest = { version = "0.12", default-features = false, features = ["json", "cookies", "gzip", "rustls-tls"] }
 tokio = { version = "1", features = ["rt-multi-thread", "macros"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"

@@ -30,22 +30,11 @@ jobs:
       with:
         targets: ${{ matrix.target }}
 
-    - name: Install Android NDK
-      uses: nttld/setup-ndk@v1
-      id: setup-ndk
-      with:
-        ndk-version: r26d
-
-    - name: Configure Cargo for Android
-      run: |
-        mkdir -p .cargo
-        cat > .cargo/config.toml << EOF
-        [target.${{ matrix.target }}]
-        linker = "${{ steps.setup-ndk.outputs.ndk-path }}/toolchains/llvm/prebuilt/linux-x86_64/bin/${{ matrix.target }}28-clang"
-        EOF
+    - name: Install cross
+      run: cargo install cross --git https://github.com/cross-rs/cross
 
     - name: Build
-      run: cargo build --release --target ${{ matrix.target }} --features jni --lib
+      run: cross build --release --target ${{ matrix.target }} --features jni --lib
 
     - name: Upload artifact
       uses: actions/upload-artifact@v4
@@ -66,12 +55,16 @@ jobs:
       with:
         path: artifacts/
 
+    - name: List artifacts
+      run: find artifacts -type f -name "*.so" 2>/dev/null || echo "No .so files found"
+
     - name: Package arm64 module
       run: |
         mkdir -p package
         cp manifest.json package/
-        cp artifacts/libytmusicapi-arm64.so/package/libytmusicapi.so 2>/dev/null || \
-        cp artifacts/libytmusicapi-arm64.so/libytmusicapi.so package/libytmusicapi.so
+        # Find and copy the arm64 .so file
+        find artifacts -name "*.so" -path "*arm64*" -exec cp {} package/libytmusicapi.so \; || \
+        find artifacts -name "*.so" | head -1 | xargs -I{} cp {} package/libytmusicapi.so
         cd package
         zip -r ../cpplayer-ytmusic-arm64.zip .
 
